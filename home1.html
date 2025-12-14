@@ -1,0 +1,493 @@
+
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Inventory Dashboard</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Theme Configuration -->
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#f9f506",
+                        "background-light": "#f8f8f5",
+                        "background-dark": "#23220f",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#2d2c1b",
+                        "input-bg-light": "#f0f0ed",
+                        "input-bg-dark": "#343322",
+                    },
+                    fontFamily: {
+                        "display": ["Spline Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "1rem", 
+                        "lg": "1.5rem", 
+                        "xl": "2rem", 
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        body { min-height: max(884px, 100dvh); }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        
+        /* Animation for tab switching */
+        .tab-content { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#181811] dark:text-white transition-colors duration-300 min-h-screen flex flex-col pb-28 overflow-x-hidden">
+
+    <!-- Header Section (User Profile) - ID added for toggling -->
+    <header id="main-header" class="pt-8 pb-4 px-6 flex items-center justify-between bg-background-light dark:bg-background-dark sticky top-0 z-10 transition-all duration-300">
+        <div class="flex items-center gap-4">
+            <div class="h-12 w-12 rounded-full bg-cover bg-center border-2 border-transparent dark:border-primary/20" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCvhuV81QYmUFmZ_McOZJVmpVOmVTdpiabhDF2WPTb54ZPl_xzJH_uUC4tlPEE_bS7IIlpf4qoq2ri5CeizJMWM1hhXmL9SMVFPS78cBg97lYIZBhvoVH9g55z9B4oQU2q8D2ElCG4NajwVu1zmaJ2yxii8sRc0rjS9LJzSCkcCcDRy1HIXQH4xAgZqF-ic5xJnw1AFfdZLrRRCe1TZ9q5oa9GDPN0R2EYhRegXBjDa3A_2oEyPbx63jWtDtvNd-AX0rYgkjxUaFm_y');"></div>
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Welcome back,</p>
+                <h6 class="text-xl font-medium-bold leading-tight">Alex Morgan</h6>
+            </div>
+        </div>
+        <button class="relative p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+            <span class="material-symbols-outlined text-2xl dark:text-white">notifications</span>
+            <span class="absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-primary border-2 border-background-light dark:border-background-dark"></span>
+        </button>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 px-4 pt-2">
+
+        <!-- ================= TAB 1: BUY (Restock) ================= -->
+        <div id="view-buy" class="tab-content">
+          
+            
+            <!-- Category Section with Plus Icon -->
+            <div class="mb-6">
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Category</p>
+                    <!-- Plus Icon Button -->
+                    <button onclick="openCategoryModal()" class="size-8 rounded-full bg-white dark:bg-white/10 flex items-center justify-center hover:bg-primary hover:text-black transition-colors shadow-sm">
+                        <span class="material-symbols-outlined text-lg">add</span>
+                    </button>
+                </div>
+                
+                <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide no-scrollbar -mx-4 px-4" id="categoryContainer">
+                    <button onclick="selectCategory(this, 'Electronics')" class="category-btn shrink-0 h-10 px-6 rounded-full bg-[#181811] dark:bg-primary text-white dark:text-[#181811] text-sm font-semibold shadow-md transition-transform active:scale-95 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-lg">check</span> Electronics
+                    </button>
+                    <button onclick="selectCategory(this, 'Clothing')" class="category-btn shrink-0 h-10 px-6 rounded-full bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 text-[#181811] dark:text-gray-300 text-sm font-medium transition-transform active:scale-95">Clothing</button>
+                    <button onclick="selectCategory(this, 'Home')" class="category-btn shrink-0 h-10 px-6 rounded-full bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 text-[#181811] dark:text-gray-300 text-sm font-medium transition-transform active:scale-95">Home</button>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-surface-dark rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-800">
+                <div class="mb-5">
+                    <label class="block text-sm font-medium text-[#181811] dark:text-gray-300 mb-2">Product Name</label>
+                    <input id="buyProductName" class="w-full h-14 px-4 rounded-xl bg-input-bg-light dark:bg-input-bg-dark border-transparent focus:border-primary focus:ring-0 text-[#181811] dark:text-white font-medium" placeholder="Enter product name" type="text"/>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-[#181811] dark:text-gray-300 mb-2">Quantity</label>
+                        <input id="buyQuantity" oninput="calcBuy()" class="w-full h-14 px-4 rounded-xl bg-input-bg-light dark:bg-input-bg-dark border-transparent focus:border-primary focus:ring-0 text-[#181811] dark:text-white font-bold text-center" placeholder="1" type="number" value="1"/>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#181811] dark:text-gray-300 mb-2">Unit</label>
+                        <select id="buyUnit" class="w-full h-14 px-4 rounded-xl bg-input-bg-light dark:bg-input-bg-dark border-transparent focus:border-primary focus:ring-0 text-[#181811] dark:text-white font-medium appearance-none">
+                            <option value="pic">pic</option>
+                            <option value="kg">kg</option>
+                            <option value="gram">gram</option>
+                            <option value="litar">litar</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#181811] dark:text-gray-300 mb-2">Cost Amount</label>
+                        <input id="buyAmount" oninput="calcBuy()" class="w-full h-14 px-4 rounded-xl bg-input-bg-light dark:bg-input-bg-dark border-transparent focus:border-primary focus:ring-0 text-[#181811] dark:text-white font-medium" placeholder="0.00" type="number"/>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#181811] dark:text-gray-300 mb-2">Margin %</label>
+                        <input id="buyMargin" oninput="calcBuy()" class="w-full h-14 px-4 rounded-xl bg-input-bg-light dark:bg-input-bg-dark border-transparent focus:border-primary focus:ring-0 text-[#181811] dark:text-white font-medium" placeholder="0" type="number"/>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-[#181811] dark:text-gray-300 mb-2">Subtotal (Est. Sell Price)</label>
+                        <input id="buySubtotal" readonly class="w-full h-14 px-4 rounded-xl bg-input-bg-light dark:bg-input-bg-dark border-transparent focus:border-primary focus:ring-0 text-green-600 font-bold" placeholder="0.00" type="number"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 bg-white dark:bg-surface-dark rounded-xl p-4 border border-gray-100 dark:border-gray-800 shadow-sm">
+                <div class="flex items-center justify-between mb-4 px-2">
+                    <span class="text-gray-500 dark:text-gray-400 font-medium">Total Cost</span>
+                    <span id="buyTotalDisplay" class="text-2xl font-bold text-[#181811] dark:text-primary tracking-tight">$0.00</span>
+                </div>
+                <button id="btnBuy" class="w-full h-14 rounded-full bg-primary hover:bg-[#e6e205] active:scale-[0.98] transition-all flex items-center justify-center gap-2 font-bold text-black shadow-lg shadow-primary/20">
+                    Buy Stock <span class="material-symbols-outlined">shopping_cart_checkout</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= TAB 2: SELL ================= -->
+        <div id="view-sell" class="tab-content hidden pt-6">
+            <h2 class="text-lg font-bold mb-4 px-2 text-green-500">Create Sale</h2>
+            
+            <div class="bg-white dark:bg-surface-dark rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-800">
+                <div class="mb-5">
+                    <label class="block text-sm font-medium text-[#181811] dark:text-gray-300 mb-2">Product Name</label>
+                    <input id="sellProductName" class="w-full h-14 px-4 rounded-xl bg-input-bg-light dark:bg-input-bg-dark border-transparent focus:border-green-500 focus:ring-0 text-[#181811] dark:text-white font-medium" placeholder="Search product..." type="text"/>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-[#181811] dark:text-gray-300 mb-2">Quantity</label>
+                        <input id="sellQuantity" oninput="calcSell()" class="w-full h-14 px-4 rounded-xl bg-input-bg-light dark:bg-input-bg-dark border-transparent focus:border-green-500 focus:ring-0 text-[#181811] dark:text-white font-bold text-center" placeholder="1" type="number" value="1"/>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#181811] dark:text-gray-300 mb-2">Unit</label>
+                        <select id="sellUnit" class="w-full h-14 px-4 rounded-xl bg-input-bg-light dark:bg-input-bg-dark border-transparent focus:border-green-500 focus:ring-0 text-[#181811] dark:text-white font-medium appearance-none">
+                            <option value="pic">pic</option>
+                            <option value="kg">kg</option>
+                            <option value="gram">gram</option>
+                            <option value="litar">litar</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#181811] dark:text-gray-300 mb-2">Price Per Unit</label>
+                        <input id="sellPrice" oninput="calcSell()" class="w-full h-14 px-4 rounded-xl bg-input-bg-light dark:bg-input-bg-dark border-transparent focus:border-green-500 focus:ring-0 text-[#181811] dark:text-white font-medium" placeholder="0.00" type="number"/>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#181811] dark:text-gray-300 mb-2">Profit</label>
+                        <input id="sellProfit" class="w-full h-14 px-4 rounded-xl bg-input-bg-light dark:bg-input-bg-dark border-transparent focus:border-green-500 focus:ring-0 text-green-600 font-bold" placeholder="0.00" type="number"/>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-[#181811] dark:text-gray-300 mb-2">Total Amount</label>
+                        <input id="sellTotal" readonly class="w-full h-14 px-4 rounded-xl bg-input-bg-light dark:bg-input-bg-dark border-transparent focus:border-green-500 focus:ring-0 text-green-600 font-bold text-xl" placeholder="0.00" type="number"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <button id="btnSell" class="w-full h-14 rounded-full bg-green-500 hover:bg-green-400 active:scale-[0.98] transition-all flex items-center justify-center gap-2 font-bold text-white shadow-lg shadow-green-500/20">
+                    Confirm Sale <span class="material-symbols-outlined">sell</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= TAB 3: STOCK ================= -->
+        <div id="view-stock" class="tab-content hidden pt-6">
+            <h2 class="text-lg font-bold mb-4 px-2">Current Inventory</h2>
+            
+            <!-- Search -->
+            <div class="mb-6">
+                <div class="flex items-center h-12 w-full rounded-full bg-white dark:bg-white/5 px-4 gap-3 border border-transparent focus-within:border-primary/50 transition-all">
+                    <span class="material-symbols-outlined text-gray-400">search</span>
+                    <input class="flex-1 bg-transparent border-none p-0 text-base placeholder:text-gray-400 focus:ring-0 dark:text-white" placeholder="Search stock..." type="text"/>
+                </div>
+            </div>
+
+            <!-- Stock List -->
+            <div class="flex flex-col gap-3">
+                <div class="flex items-center justify-between p-3 rounded-xl bg-white dark:bg-white/5 border border-transparent hover:border-primary/30 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <div class="h-10 w-10 rounded-lg bg-gray-100 dark:bg-white/10 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-gray-500">headphones</span>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold">Wireless Headphones</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Electronics • 24 in stock</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-bold">$129.00</p>
+                        <p class="text-xs font-medium text-green-600 dark:text-primary">High Demand</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB 4: REPORTS ================= -->
+        <div id="view-reports" class="tab-content hidden pt-6">
+            <h2 class="text-lg font-bold mb-4 px-2">Analytics</h2>
+            
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="p-5 rounded-xl bg-white dark:bg-white/5 flex flex-col justify-between h-32 relative overflow-hidden">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Revenue</p>
+                        <h3 class="text-2xl font-bold tracking-tight">$12,450</h3>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-sm font-semibold text-green-600 dark:text-green-400">+12%</span>
+                    </div>
+                </div>
+                <div class="p-5 rounded-xl bg-white dark:bg-white/5 flex flex-col justify-between h-32 relative overflow-hidden">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Profit</p>
+                        <h3 class="text-2xl font-bold tracking-tight">$4,200</h3>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-sm font-semibold text-green-600 dark:text-green-400">+8%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ADD CATEGORY MODAL -->
+    <div id="categoryModal" class="fixed inset-0 z-50 hidden flex items-center justify-center px-4">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity opacity-0" id="modalBackdrop" onclick="closeCategoryModal()"></div>
+        
+        <!-- Modal Content -->
+        <div class="relative w-full max-w-sm bg-white dark:bg-[#2d2c1b] rounded-2xl p-6 shadow-2xl transform scale-95 opacity-0 transition-all duration-300" id="modalContent">
+            <h3 class="text-lg font-bold text-[#181811] dark:text-white mb-4">Add New Category</h3>
+            
+            <div class="mb-5">
+                <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Category Name</label>
+                <input id="newCategoryName" class="w-full h-12 px-4 rounded-xl bg-input-bg-light dark:bg-input-bg-dark border-transparent focus:border-primary focus:ring-0 text-[#181811] dark:text-white font-medium" placeholder="e.g. Snacks" type="text"/>
+            </div>
+            
+            <div class="flex gap-3">
+                <button onclick="closeCategoryModal()" class="flex-1 h-12 rounded-xl bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-gray-300 font-semibold hover:bg-gray-200 dark:hover:bg-white/10 transition-colors">Cancel</button>
+                <button id="saveCategoryBtn" class="flex-1 h-12 rounded-xl bg-primary text-black font-bold hover:bg-[#e6e205] transition-colors shadow-lg shadow-primary/20">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 w-full bg-white dark:bg-[#1f1e0d] border-t border-gray-100 dark:border-white/5 pb-6 pt-3 px-6 z-50 rounded-t-xl shadow-[0_-5px_20px_rgba(0,0,0,0.05)] dark:shadow-none">
+        <div class="flex justify-between items-center">
+            
+            <!-- Buy Tab -->
+            <button onclick="switchTab('buy')" id="nav-buy" class="flex flex-col items-center gap-1 min-w-[60px] group relative">
+                <div class="absolute -top-10 bg-primary rounded-full p-3 border-[6px] border-background-light dark:border-background-dark shadow-lg">
+                    <span class="material-symbols-outlined text-2xl text-black">shopping_cart</span>
+                </div>
+                <div class="h-6"></div>
+                <span class="text-[10px] font-bold text-primary">Buy</span>
+            </button>
+
+            <!-- Sell Tab -->
+            <button onclick="switchTab('sell')" id="nav-sell" class="flex flex-col items-center gap-1 min-w-[60px] group">
+                <span class="material-symbols-outlined text-2xl text-gray-400 group-hover:text-primary transition-colors">sell</span>
+                <span class="text-[10px] font-medium text-gray-400 group-hover:text-primary transition-colors">Sell</span>
+            </button>
+            
+            <!-- Stock Tab -->
+            <button onclick="switchTab('stock')" id="nav-stock" class="flex flex-col items-center gap-1 min-w-[60px] group">
+                <span class="material-symbols-outlined text-2xl text-gray-400 group-hover:text-primary transition-colors">inventory_2</span>
+                <span class="text-[10px] font-medium text-gray-400 group-hover:text-primary transition-colors">Stock</span>
+            </button>
+            
+            <!-- Reports Tab -->
+            <button onclick="switchTab('reports')" id="nav-reports" class="flex flex-col items-center gap-1 min-w-[60px] group">
+                <span class="material-symbols-outlined text-2xl text-gray-400 group-hover:text-primary transition-colors">bar_chart</span>
+                <span class="text-[10px] font-medium text-gray-400 group-hover:text-primary transition-colors">Reports</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Logic Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBQHKJvI_FBqClddSho75Xz6w4vjXbt_w0",
+            authDomain: "spin-and-win-d4217.firebaseapp.com",
+            databaseURL: "https://spin-and-win-d4217-default-rtdb.firebaseio.com",
+            projectId: "spin-and-win-d4217",
+            storageBucket: "spin-and-win-d4217.firebasestorage.app",
+            messagingSenderId: "1000691452468",
+            appId: "1:1000691452468:web:723e6e050faf6423e99861"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // --- TAB SWITCHING LOGIC ---
+        window.switchTab = function(tabName) {
+            // 1. Toggle Header Visibility
+            const header = document.getElementById('main-header');
+            if (tabName === 'buy') {
+                header.classList.remove('hidden');
+                header.style.display = 'flex';
+            } else {
+                header.classList.add('hidden');
+                header.style.display = 'none';
+            }
+
+            // 2. Toggle Content Views
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+            // 3. Update Navigation Icons
+            const navIds = ['buy', 'sell', 'stock', 'reports'];
+            const icons = {'buy': 'shopping_cart', 'sell': 'sell', 'stock': 'inventory_2', 'reports': 'bar_chart'};
+            const labels = {'buy': 'Buy', 'sell': 'Sell', 'stock': 'Stock', 'reports': 'Reports'};
+
+            navIds.forEach(id => {
+                const btn = document.getElementById(`nav-${id}`);
+                if (id === tabName) {
+                    // Active Style
+                    btn.innerHTML = `
+                        <div class="absolute -top-10 bg-primary rounded-full p-3 border-[6px] border-background-light dark:border-background-dark shadow-lg transform transition-transform hover:-translate-y-1">
+                            <span class="material-symbols-outlined text-2xl text-black">${icons[id]}</span>
+                        </div>
+                        <div class="h-6"></div>
+                        <span class="text-[10px] font-bold text-primary">${labels[id]}</span>
+                    `;
+                } else {
+                    // Inactive Style
+                    btn.innerHTML = `
+                        <span class="material-symbols-outlined text-2xl text-gray-400 group-hover:text-primary transition-colors">${icons[id]}</span>
+                        <span class="text-[10px] font-medium text-gray-400 group-hover:text-primary transition-colors">${labels[id]}</span>
+                    `;
+                }
+            });
+        }
+
+        // --- MODAL LOGIC ---
+        const modal = document.getElementById('categoryModal');
+        const backdrop = document.getElementById('modalBackdrop');
+        const content = document.getElementById('modalContent');
+
+        window.openCategoryModal = function() {
+            modal.classList.remove('hidden');
+            // Small delay to allow display:block to apply before opacity transition
+            setTimeout(() => {
+                backdrop.classList.remove('opacity-0');
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        window.closeCategoryModal = function() {
+            backdrop.classList.add('opacity-0');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // --- FIREBASE: SAVE CATEGORY ---
+        document.getElementById('saveCategoryBtn').addEventListener('click', () => {
+            const catName = document.getElementById('newCategoryName').value;
+            if(!catName) return alert("Enter category name");
+
+            push(ref(db, 'Category'), {
+                ProductCategory: catName
+            }).then(() => {
+                alert("Category Added!");
+                // Dynamically add button to UI (Optional visual feedback)
+                const container = document.getElementById('categoryContainer');
+                const newBtn = document.createElement('button');
+                newBtn.className = "category-btn shrink-0 h-10 px-6 rounded-full bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 text-[#181811] dark:text-gray-300 text-sm font-medium transition-transform active:scale-95";
+                newBtn.innerText = catName;
+                newBtn.onclick = function() { selectCategory(this, catName) };
+                container.appendChild(newBtn);
+                
+                document.getElementById('newCategoryName').value = "";
+                closeCategoryModal();
+            });
+        });
+
+        // --- BUY TAB LOGIC ---
+        window.selectedCategory = "Electronics"; 
+        window.selectCategory = function(btn, category) {
+            window.selectedCategory = category;
+            const buttons = document.querySelectorAll('.category-btn');
+            buttons.forEach(b => {
+                b.className = "category-btn shrink-0 h-10 px-6 rounded-full bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 text-[#181811] dark:text-gray-300 text-sm font-medium transition-transform active:scale-95";
+                b.innerHTML = b.innerText.replace('check', '').trim();
+            });
+            btn.className = "category-btn shrink-0 h-10 px-6 rounded-full bg-[#181811] dark:bg-primary text-white dark:text-[#181811] text-sm font-semibold shadow-md transition-transform active:scale-95 flex items-center gap-2";
+            btn.innerHTML = `<span class="material-symbols-outlined text-lg">check</span> ${category}`;
+        }
+
+        window.calcBuy = function() {
+            const qty = parseFloat(document.getElementById('buyQuantity').value) || 0;
+            const amount = parseFloat(document.getElementById('buyAmount').value) || 0;
+            const margin = parseFloat(document.getElementById('buyMargin').value) || 0;
+            
+            const unitPriceWithMargin = amount + (amount * (margin / 100));
+            const total = unitPriceWithMargin * qty;
+            const totalCost = amount * qty;
+
+            document.getElementById('buySubtotal').value = total.toFixed(2);
+            document.getElementById('buyTotalDisplay').innerText = '$' + totalCost.toFixed(2);
+        }
+
+        document.getElementById('btnBuy').addEventListener('click', () => {
+            const data = {
+                type: 'buy',
+                category: window.selectedCategory,
+                product: document.getElementById('buyProductName').value,
+                qty: document.getElementById('buyQuantity').value,
+                unit: document.getElementById('buyUnit').value,
+                cost: document.getElementById('buyAmount').value,
+                margin: document.getElementById('buyMargin').value,
+                timestamp: Date.now()
+            };
+            if(!data.product || !data.cost) return alert("Fill required fields");
+            
+            push(ref(db, 'Buy'), data).then(() => {
+                alert("Stock Added!");
+                document.getElementById('buyProductName').value = "";
+                document.getElementById('buyAmount').value = "";
+                calcBuy();
+            });
+        });
+
+        // --- SELL TAB LOGIC ---
+        window.calcSell = function() {
+            const qty = parseFloat(document.getElementById('sellQuantity').value) || 0;
+            const price = parseFloat(document.getElementById('sellPrice').value) || 0;
+            
+            const total = qty * price;
+            document.getElementById('sellTotal').value = total.toFixed(2);
+        }
+
+        document.getElementById('btnSell').addEventListener('click', () => {
+            const data = {
+                type: 'sell',
+                product: document.getElementById('sellProductName').value,
+                qty: document.getElementById('sellQuantity').value,
+                unit: document.getElementById('sellUnit').value,
+                price: document.getElementById('sellPrice').value,
+                profit: document.getElementById('sellProfit').value,
+                total: document.getElementById('sellTotal').value,
+                timestamp: Date.now()
+            };
+            if(!data.product || !data.price) return alert("Fill required fields");
+
+            push(ref(db, 'Sell'), data).then(() => {
+                alert("Sale Recorded!");
+                document.getElementById('sellProductName').value = "";
+                document.getElementById('sellPrice').value = "";
+                document.getElementById('sellProfit').value = "";
+                calcSell();
+            });
+        });
+
+        // Initial Calc
+        calcBuy();
+    </script>
+</body>
+</html>
